@@ -5,46 +5,21 @@ import { Sparkles, Brain, GraduationCap } from 'lucide-react';
 const ROBOT_VIDEO_SRC = '/assets/aistudio/download-Picsart-BackgroundRemover_d1d4bdfe.webm';
 const ROBOT_POSTER_SRC = '/assets/aistudio/Untitled_design__21__04afc276.png';
 
-function shouldUseStaticRobotImage(): boolean {
-  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
-    return false;
-  }
-
-  const ua = navigator.userAgent || '';
-  const isMobileOrTablet =
-    /iPhone|iPad|iPod|Android|Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isInAppWebView = /Line\/|FBAN|FBAV|Instagram|MicroMessenger|wv\)/i.test(ua);
-  const isSafari = /^((?!chrome|android|crios|fxios|edgios|edg).)*safari/i.test(ua);
-  const isCoarsePointer =
-    typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
-
-  return isMobileOrTablet || isInAppWebView || isSafari || isCoarsePointer;
-}
-
 export const PixarCanvas3D: React.FC = () => {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0, glareX: 50, glareY: 50 });
   const [isHovered, setIsHovered] = useState(false);
-  const [useStaticImage, setUseStaticImage] = useState<boolean>(() => shouldUseStaticRobotImage());
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    if (useStaticImage) return;
     const video = videoRef.current;
     if (!video) return;
-
-    if (video.canPlayType('video/webm') === '') {
-      setUseStaticImage(true);
-      return;
-    }
-
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
     video.play().catch(() => {
       // Autoplay fallback if needed
     });
-  }, [useStaticImage]);
+  }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -153,27 +128,17 @@ export const PixarCanvas3D: React.FC = () => {
           className="relative w-full h-full flex items-center justify-center z-10 pointer-events-none"
           style={{ transform: 'translateZ(35px)', transformStyle: 'preserve-3d' }}
         >
-          {useStaticImage ? (
-            <img
-              src={ROBOT_POSTER_SRC}
-              alt="AI Robot"
-              draggable={false}
-              className="w-full h-full object-contain drop-shadow-[0_24px_38px_rgba(234,88,12,0.38)] select-none pointer-events-none"
-            />
-          ) : (
-            <video
-              ref={videoRef}
-              src={ROBOT_VIDEO_SRC}
-              poster={ROBOT_POSTER_SRC}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              onError={() => setUseStaticImage(true)}
-              className="w-full h-full object-contain drop-shadow-[0_24px_38px_rgba(234,88,12,0.38)] select-none pointer-events-none"
-            />
-          )}
+          <video
+            ref={videoRef}
+            src={ROBOT_VIDEO_SRC}
+            poster={ROBOT_POSTER_SRC}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            className="w-full h-full object-contain drop-shadow-[0_24px_38px_rgba(234,88,12,0.38)] select-none pointer-events-none"
+          />
 
           {/* Interactive Specular Light Highlight on 3D Character */}
           <div
